@@ -81,6 +81,16 @@
 						>{{ upcomingCount }}</span>
 					</RouterLink>
 				</li>
+				<li v-if="reportsProject">
+					<RouterLink :to="{name: 'reports'}">
+						<svg class="menu-item-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" /></svg>
+						<span class="menu-item-label">{{ $t('navigation.reports') }}</span>
+						<span
+							v-if="unreadReports > 0"
+							class="menu-item-count"
+						>{{ unreadReports }}</span>
+					</RouterLink>
+				</li>
 			</menu>
 			<!-- Keyboard shortcuts for the pages that moved to the user menu -->
 			<div
@@ -210,6 +220,7 @@ import {useCurrentProject} from '@/composables/useCurrentProject'
 import {useTasks} from '@/composables/useTasks'
 import {useColorScheme} from '@/composables/useColorScheme'
 import {useUpdateFrontendSettingsMutation} from '@/client/queries/account'
+import {isReportsProject} from '@/helpers/reports'
 
 const baseStore = useBaseStore()
 const authStore = useAuthStore()
@@ -219,7 +230,9 @@ const projectList = useProjects()
 
 const {sidebarWidthStyle, isResizing, startResize, isMobile} = useSidebarResize()
 
-const projects = computed(() => projectList.notArchivedRootProjects)
+// The «Reportes» project is reached through its own page, not the project list
+const projects = computed(() => projectList.notArchivedRootProjects.filter(p => !isReportsProject(p)))
+const reportsProject = computed(() => projectList.notArchivedRootProjects.find(p => isReportsProject(p)) ?? null)
 const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 
 // Brand: the selected project's name, else the default one
@@ -243,6 +256,8 @@ const todayQuery = useTasks(() => countParams(`done = false && due_date < '${day
 const upcomingQuery = useTasks(() => countParams(`done = false && due_date >= '${startOfToday().toISOString()}' && due_date < '${daysFrom(startOfToday(), 7).toISOString()}'`), {enabled: countsEnabled})
 const todayCount = computed(() => todayQuery.total.value)
 const upcomingCount = computed(() => upcomingQuery.total.value)
+const unreadReportsQuery = useTasks(() => ({project: reportsProject.value?.id ?? 0, ...countParams('done = false')}), {enabled: () => countsEnabled() && !!reportsProject.value})
+const unreadReports = computed(() => unreadReportsQuery.total.value)
 
 // Theme toggle (light <-> dark), saved in the user's settings
 const {isDark} = useColorScheme()

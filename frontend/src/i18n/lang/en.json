@@ -929,7 +929,8 @@
     "newProject": "New project",
     "personalAccount": "Personal account",
     "changeTheme": "Change theme",
-    "today": "Today"
+    "today": "Today",
+    "reports": "Reports"
   },
   "misc": {
     "loading": "Loading…",
@@ -1942,5 +1943,44 @@
     "projectInTrash": "This project is in the trash. It was deleted {since}.",
     "projectInTrashBy": "This project is in the trash. {user} deleted it {since}.",
     "projectInTrashByYou": "This project is in the trash. You deleted it {since}."
+  },
+  "reports": {
+    "kicker": "What the work session left finished, by project",
+    "title": "Reports",
+    "filterLabel": "Filter reports",
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "open": "With open cards"
+    },
+    "byProject": "Reports by project",
+    "noneInFilter": "No reports match this filter.",
+    "new": "New",
+    "doneOf": "{done} of {total} done",
+    "todayAt": "Today, {time}",
+    "noProject": "No project",
+    "groupSummary": "{count} report | {count} reports",
+    "groupPending": "{count} open | {count} open",
+    "openKanban": "Open in Kanban",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "summary": "Summary",
+    "cardsTitle": "Cards, in the order they were worked on",
+    "moved": "«{title}» moved from {from} to {to}.",
+    "undo": "Undo",
+    "noCards": "This report has no linked cards.",
+    "cardMissing": "not found or no access",
+    "laneLabel": "Lane: {lane}. Change the lane of «{title}»",
+    "moveTo": "Move to",
+    "setup": {
+      "title": "Set up reports",
+      "text": "Reports live in a project called «{name}». Each task there is one report: its description holds the summary and the links to the cards, in order.",
+      "create": "Create project «{name}»",
+      "projectDescription": "Final reports of the work session. Each task is a report with ordered links to its cards."
+    },
+    "empty": {
+      "title": "No reports yet",
+      "text": "When the work session finishes, it adds a task to «{name}» with a summary and an ordered list of links to the cards."
+    }
   }
 }

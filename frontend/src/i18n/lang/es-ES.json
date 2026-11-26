@@ -472,7 +472,8 @@
 		"main": "Navegación principal",
 		"savedFilters": "Filtros guardados",
 		"toggleChildProjects": "Mostrar u ocultar subproyectos",
-		"today": "Hoy"
+		"today": "Hoy",
+		"reports": "Reportes"
 	},
 	"misc": {
 		"loading": "Cargando…",
@@ -1116,6 +1117,45 @@
 			"createdAsc": "Creación (más antiguas primero)",
 			"updatedDesc": "Actualización (más recientes primero)",
 			"updatedAsc": "Actualización (más antiguas primero)"
+		}
+	},
+	"reports": {
+		"kicker": "Lo que la sesión de trabajo dejó terminado, por proyecto",
+		"title": "Reportes",
+		"filterLabel": "Filtrar reportes",
+		"filters": {
+			"all": "Todos",
+			"unread": "Sin leer",
+			"open": "Con pendientes"
+		},
+		"byProject": "Reportes por proyecto",
+		"noneInFilter": "Ningún reporte coincide con este filtro.",
+		"new": "Nuevo",
+		"doneOf": "{done} de {total} hechas",
+		"todayAt": "Hoy, {time}",
+		"noProject": "Sin proyecto",
+		"groupSummary": "{count} reporte | {count} reportes",
+		"groupPending": "{count} abierta | {count} abiertas",
+		"openKanban": "Ver en Kanban",
+		"markRead": "Marcar como leído",
+		"markUnread": "Marcar como no leído",
+		"summary": "Resumen",
+		"cardsTitle": "Tarjetas, en el orden en que se trabajaron",
+		"moved": "«{title}» pasó de {from} a {to}.",
+		"undo": "Deshacer",
+		"noCards": "Este reporte no tiene tarjetas enlazadas.",
+		"cardMissing": "no encontrada o sin acceso",
+		"laneLabel": "Carril: {lane}. Cambiar el carril de «{title}»",
+		"moveTo": "Mover a",
+		"setup": {
+			"title": "Configurar los reportes",
+			"text": "Los reportes viven en un proyecto llamado «{name}». Cada tarea de ese proyecto es un reporte: su descripción lleva el resumen y los enlaces a las tarjetas, en orden.",
+			"create": "Crear el proyecto «{name}»",
+			"projectDescription": "Reportes finales de la sesión de trabajo. Cada tarea es un reporte con enlaces ordenados a sus tarjetas."
+		},
+		"empty": {
+			"title": "Aún no hay reportes",
+			"text": "Cuando la sesión de trabajo termine, añadirá una tarea en «{name}» con un resumen y la lista ordenada de enlaces a las tarjetas."
 		}
 	}
 }
