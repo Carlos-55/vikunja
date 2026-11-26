@@ -24,6 +24,20 @@
 				<Icon icon="times" />
 			</BaseButton>
 		</div>
+		<div class="heading-title-row">
+		<BaseButton
+			v-if="canWrite"
+			class="heading-check"
+			:class="{'is-done': task.done}"
+			:aria-label="task.done ? $t('task.detail.undone') : $t('task.detail.done')"
+			:aria-pressed="task.done"
+			@click="$emit('toggleDone')"
+		>
+			<Icon
+				v-if="task.done"
+				icon="check"
+			/>
+		</BaseButton>
 		<h1
 			class="title input"
 			:class="{'disabled': !canWrite}"
@@ -38,6 +52,7 @@
 		>
 			{{ (task.title ?? '').trim() }}
 		</h1>
+		</div>
 		<CustomTransition name="fade">
 			<span
 				v-if="loading && saving"
@@ -87,6 +102,7 @@ const props = defineProps<{
 const emit = defineEmits<{
 	'update:task': [task: ITask],
 	'close': [],
+	'toggleDone': [],
 }>()
 
 const router = useRouter()

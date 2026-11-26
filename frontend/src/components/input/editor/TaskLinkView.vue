@@ -31,7 +31,6 @@ function open(task: ITask) {
 	router.push({
 		name: 'task.detail',
 		params: {id: task.id},
-		state: {backdropView: route.fullPath},
 	})
 }
 </script>

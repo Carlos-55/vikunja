@@ -1,5 +1,4 @@
 import type {Label} from '@/client/generated'
-import {getTextColor} from '@/helpers/color/getTextColor'
 
 export function getLabelColor(label: Label): string {
 	const color = label.hex_color ?? ''
@@ -13,9 +12,12 @@ export function getLabelColor(label: Label): string {
 export function useLabelStyles() {
 	function getLabelStyles(label: Label) {
 		const color = getLabelColor(label)
+		// Brisa: soft chip tinted with the label colour + a solid dot (design «Sistema»)
+		const base = color || 'var(--grey-400)'
 		return {
-			'background': color || 'var(--grey-200)',
-			'color': color ? getTextColor(color) : 'var(--grey-800)',
+			'--label-color': base,
+			'background': `color-mix(in srgb, ${base} 18%, var(--scheme-main, #fff))`,
+			'color': 'var(--text, #2b2433)',
 		}
 	}
 

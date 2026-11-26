@@ -22,9 +22,42 @@
 
 		<template #default>
 			<div
-				:class="{ 'is-loading': showLoading }"
-				class="loader-container is-max-width-desktop list-view"
+				:class="{ 'is-loading': showLoading, 'is-grouped': grouped }"
+				class="loader-container list-view"
 			>
+				<ProjectViewHeader
+					:project="project"
+					:subtitle="`${$t('project.list.openCount', {count: openCount}, openCount)} · ${$t('project.list.dueWeekCount', {count: dueWeekCount}, dueWeekCount)}`"
+				/>
+
+				<div
+					class="list-chips"
+					role="group"
+					:aria-label="$t('project.list.filterLabel')"
+				>
+					<span class="list-chips__label">{{ $t('project.list.filterLabel') }}</span>
+					<button
+						v-for="chip in quickFilters"
+						:key="chip.key"
+						type="button"
+						class="list-chip"
+						:class="{'is-active': quickFilter === chip.key}"
+						:aria-pressed="quickFilter === chip.key"
+						@click="quickFilter = chip.key"
+					>
+						{{ chip.label }}
+					</button>
+					<span class="list-chips__spacer" />
+					<button
+						type="button"
+						class="list-chip list-chip--mode"
+						:aria-pressed="!grouped"
+						@click="grouped = !grouped"
+					>
+						{{ grouped ? $t('project.list.manualOrder') : $t('project.list.groupByDate') }}
+					</button>
+				</div>
+
 				<Card
 					:padding="false"
 					:has-content="false"
@@ -48,16 +81,16 @@
 					</Nothing>
 
 					<draggable
-						v-if="tasks && tasks.length > 0"
-						v-model="tasks"
+						v-if="!grouped && tasks && tasks.length > 0"
+						:model-value="quickFilter === 'all' ? tasks : filteredTasks"
 						:group="{name: 'tasks', put: false}"
-						:disabled="!canDragTasks || !isPositionSorting"
+						:disabled="!canDragTasks || !isPositionSorting || quickFilter !== 'all'"
 						item-key="id"
 						tag="ul"
 						:component-data="{
 							class: {
 								tasks: true,
-								'dragging-disabled': !canDragTasks || !isPositionSorting
+								'dragging-disabled': !canDragTasks || !isPositionSorting || quickFilter !== 'all'
 							},
 							type: 'transition-group'
 						}"
@@ -66,6 +99,7 @@
 						:delay-on-touch-only="!isTouchDevice"
 						:delay="isTouchDevice ? 0 : 1000"
 						ghost-class="task-ghost"
+						@update:modelValue="(value: TaskResponse[]) => { tasks = value }"
 						@start="handleDragStart"
 						@end="saveTaskPosition"
 					>
@@ -88,11 +122,54 @@
 						</template>
 					</draggable>
 
+					<p
+						v-if="!loading && tasks.length > 0 && displayedTasks.length === 0"
+						class="list-empty-filter"
+					>
+						{{ $t('project.list.emptyFilter') }}
+					</p>
+
 					<Pagination
+						v-if="!grouped"
 						:total-pages="totalPages"
 						:current-page="currentPage"
 					/>
 				</Card>
+
+				<template v-if="grouped">
+					<section
+						v-for="group in groups"
+						:key="group.key"
+						class="list-group"
+						:aria-labelledby="`list-group-${group.key}`"
+					>
+						<header class="list-group__head">
+							<h2
+								:id="`list-group-${group.key}`"
+								class="list-group__title"
+							>
+								{{ group.title }}
+							</h2>
+							<span class="list-group__count">{{ group.tasks.length }}</span>
+						</header>
+						<div class="tasks dragging-disabled">
+							<SingleTaskInProject
+								v-for="t in group.tasks"
+								:key="t.id"
+								:ref="(el) => setTaskRef(el as InstanceType<typeof SingleTaskInProject> | null, displayIndex(t.id))"
+								:show-list-color="false"
+								:can-mark-as-done="canWrite || isPseudoProject"
+								:the-task="t"
+								:all-tasks="allTasks"
+								@taskUpdated="updateTasks"
+							/>
+						</div>
+					</section>
+					<Pagination
+						:total-pages="totalPages"
+						:current-page="currentPage"
+					/>
+				</template>
 			</div>
 		</template>
 	</ProjectWrapper>
@@ -122,6 +199,9 @@ import {eventToShortcutString} from '@/helpers/shortcut'
 import {calculateItemPosition} from '@/helpers/calculateItemPosition'
 import type {TaskResponse} from '@/client/queries/tasks'
 import {isSavedFilterProject} from '@/client/queries/projects'
+import ProjectViewHeader from '@/components/project/partials/ProjectViewHeader.vue'
+import {PRIORITIES} from '@/constants/priorities'
+import {useI18n} from 'vue-i18n'
 
 import {useBaseStore} from '@/stores/base'
 import {useTaskDragState} from '@/composables/useTaskDragState'
@@ -172,6 +252,85 @@ const tasks = computed({
 watch([projectId, () => props.viewId], () => { dragTasks.value = null })
 
 const isPositionSorting = computed(() => 'position' in sortByParam.value)
+
+// ---- Brisa: header summary, quick filters and date groups (design «Lista de tareas») ----
+const {t} = useI18n({useScope: 'global'})
+const GROUPED_KEY = 'brisa.list.grouped'
+function readGrouped(): boolean {
+	try { return localStorage.getItem(GROUPED_KEY) !== 'false' } catch { return true }
+}
+const grouped = ref(readGrouped())
+watch(grouped, value => {
+	try { localStorage.setItem(GROUPED_KEY, String(value)) } catch { /* private mode */ }
+	dragTasks.value = null
+})
+
+type QuickFilter = 'all' | 'high' | 'week' | 'nodate'
+const quickFilter = ref<QuickFilter>('all')
+const quickFilters = computed(() => ([
+	{key: 'all', label: t('project.list.quick.all')},
+	{key: 'high', label: t('project.list.quick.high')},
+	{key: 'week', label: t('project.list.quick.week')},
+	{key: 'nodate', label: t('project.list.quick.nodate')},
+] as {key: QuickFilter, label: string}[]))
+
+function dayStart(offset = 0) {
+	const d = new Date()
+	return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset)
+}
+function dueOf(task: TaskResponse): Date | null {
+	if (!task.due_date) return null
+	const d = new Date(task.due_date)
+	return +d > 0 ? d : null
+}
+
+const filteredTasks = computed(() => {
+	const endWeek = dayStart(7)
+	return tasks.value.filter(task => {
+		const due = dueOf(task)
+		switch (quickFilter.value) {
+			case 'high': return (task.priority ?? 0) >= PRIORITIES.HIGH
+			case 'week': return due !== null && due < endWeek
+			case 'nodate': return due === null
+			default: return true
+		}
+	})
+})
+
+const groups = computed(() => {
+	const endToday = dayStart(1)
+	const endWeek = dayStart(7)
+	const buckets: Record<string, TaskResponse[]> = {today: [], week: [], later: [], nodate: [], done: []}
+	for (const task of filteredTasks.value) {
+		const due = dueOf(task)
+		if (task.done) buckets.done.push(task)
+		else if (due === null) buckets.nodate.push(task)
+		else if (due < endToday) buckets.today.push(task)
+		else if (due < endWeek) buckets.week.push(task)
+		else buckets.later.push(task)
+	}
+	const byDue = (a: TaskResponse, b: TaskResponse) => +(dueOf(a) ?? 0) - +(dueOf(b) ?? 0)
+	buckets.today.sort(byDue); buckets.week.sort(byDue); buckets.later.sort(byDue)
+	return (['today', 'week', 'later', 'nodate', 'done'] as const)
+		.map(key => ({key, title: t(`project.list.groups.${key}`), tasks: buckets[key]}))
+		.filter(group => group.tasks.length > 0)
+})
+
+const displayedTasks = computed(() => grouped.value
+	? groups.value.flatMap(group => group.tasks)
+	: (quickFilter.value === 'all' ? tasks.value : filteredTasks.value))
+function displayIndex(id: number) {
+	return displayedTasks.value.findIndex(task => task.id === id)
+}
+
+const openCount = computed(() => tasks.value.filter(task => !task.done).length)
+const dueWeekCount = computed(() => {
+	const endWeek = dayStart(7)
+	return tasks.value.filter(task => {
+		const due = dueOf(task)
+		return !task.done && due !== null && due < endWeek
+	}).length
+})
 
 const baseStore = useBaseStore()
 const {setDraggedTask} = useTaskDragState()
@@ -281,7 +440,7 @@ function setTaskRef(el: InstanceType<typeof SingleTaskInProject> | null, index: 
 }
 
 function focusTask(index: number) {
-	if (index < 0 || index >= tasks.value.length) {
+	if (index < 0 || index >= displayedTasks.value.length) {
 		return
 	}
 
@@ -299,14 +458,14 @@ function handleListNavigation(e: KeyboardEvent) {
 	const shortcut = eventToShortcutString(e)
 	if (shortcut === 'KeyJ') {
 		e.preventDefault()
-		focusTask(Math.min(focusedIndex.value + 1, tasks.value.length - 1))
+		focusTask(Math.min(focusedIndex.value + 1, displayedTasks.value.length - 1))
 		return
 	}
 
 	if (shortcut === 'KeyK') {
 		e.preventDefault()
 		if (focusedIndex.value === -1) {
-			focusTask(tasks.value.length - 1)
+			focusTask(displayedTasks.value.length - 1)
 			return
 		}
 
@@ -409,4 +568,80 @@ onBeforeUnmount(() => {
 		margin-block-end: 0;
 	}
 }
+.list-view {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	max-inline-size: none;
+}
+
+.list-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.list-chips__label { font-size: 14px; font-weight: 700; color: var(--text-muted, #6b6275); margin-inline-end: 4px; }
+.list-chips__spacer { flex: 1 1 auto; }
+.list-chip {
+	min-block-size: 44px;
+	padding: 0 16px;
+	border-radius: 999px;
+	border: 1.5px solid var(--border, #e9dfd3);
+	background: var(--scheme-main, #fff);
+	color: var(--text, #2b2433);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+
+	&:hover { border-color: var(--primary); }
+	&.is-active {
+		border-color: var(--primary);
+		background: var(--primary-soft, #ece8fb);
+		color: var(--primary);
+	}
+	&:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+}
+.list-chip--mode { background: transparent; }
+
+.list-group {
+	background: var(--scheme-main, #fff);
+	border: 1px solid var(--border, #e9dfd3);
+	border-radius: 24px;
+	padding: 20px 24px 12px;
+	box-shadow: 0 2px 8px rgba(60, 40, 90, .08);
+}
+.list-group__head { display: flex; align-items: center; gap: 10px; margin-block-end: 8px; }
+.list-group__title {
+	margin: 0;
+	font-family: var(--brisa-heading, 'Varela Round', sans-serif);
+	font-weight: 400;
+	font-size: 20px;
+}
+.list-group__count {
+	font-size: 13px;
+	font-weight: 700;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: var(--scheme-main-bis, #f5eee6);
+	color: var(--text-muted, #6b6275);
+}
+.list-group .tasks { padding: 0; margin-inline: -12px; }
+
+// grouped mode: the main card only holds the add-task row
+.list-view.is-grouped :deep(.card) { padding-block-end: 16px; }
+
+.list-empty-filter { margin: 0; padding: 16px 24px; color: var(--text-muted, #6b6275); }
+
+@media (max-width: 768px) {
+	.list-view { gap: 14px; }
+	.list-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -8px; padding-inline: 8px; }
+	.list-chips__label { display: none; }
+	.list-chip { flex-shrink: 0; min-block-size: 40px; padding: 0 14px; }
+	.list-group { padding: 16px 12px 8px; border-radius: 20px; }
+	.list-group .tasks { margin-inline: 0; }
+}
 </style>
+

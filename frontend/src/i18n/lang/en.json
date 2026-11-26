@@ -37,6 +37,22 @@
     "project": {
       "importText": "Import your projects and tasks from other services into Vikunja:",
       "import": "Import your data into Vikunja"
+    },
+    "dashboard": {
+      "searchLabel": "Search tasks",
+      "searchPlaceholder": "Search tasks…",
+      "newTask": "New task",
+      "summary": "Summary",
+      "thisWeek": "This week",
+      "nothingUpcoming": "No upcoming tasks with a due date.",
+      "stats": {
+        "today": "Due today",
+        "todayHint": "None done yet | 1 already done | {count} already done",
+        "started": "In progress",
+        "startedHint": "None due tomorrow | 1 due tomorrow | {count} due tomorrow",
+        "doneWeek": "Done this week",
+        "doneWeekHint": "nice pace!"
+      }
     }
   },
   "demo": {
@@ -182,9 +198,9 @@
           "mm-dd-yyyy": "MM-DD-YYYY",
           "dd-mm-yyyy": "DD-MM-YYYY",
           "yyyy-mm-dd": "YYYY-MM-DD",
-          "mm\/dd\/yyyy": "MM\/DD\/YYYY",
-          "dd\/mm\/yyyy": "DD\/MM\/YYYY",
-          "yyyy\/mm\/dd": "YYYY\/MM\/DD"
+          "mm/dd/yyyy": "MM/DD/YYYY",
+          "dd/mm/yyyy": "DD/MM/YYYY",
+          "yyyy/mm/dd": "YYYY/MM/DD"
         },
         "timeFormat": "Time format",
         "defaultDueTime": "Default due time",
@@ -573,7 +589,26 @@
       "empty": "This project is currently empty.",
       "newTaskCta": "Create a task.",
       "editTask": "Edit Task",
-      "sort": "Sort"
+      "sort": "Sort",
+      "filterLabel": "Filter",
+      "manualOrder": "Manual order",
+      "groupByDate": "Group by date",
+      "emptyFilter": "No task matches this filter.",
+      "openCount": "No open tasks | 1 open task | {count} open tasks",
+      "dueWeekCount": "none due this week | 1 due this week | {count} due this week",
+      "quick": {
+        "all": "All",
+        "high": "High priority",
+        "week": "This week",
+        "nodate": "No date"
+      },
+      "groups": {
+        "today": "Today",
+        "week": "This week",
+        "later": "Later",
+        "nodate": "No date",
+        "done": "Done"
+      }
     },
     "gantt": {
       "title": "Gantt",
@@ -633,7 +668,8 @@
       "collapse": "Collapse this bucket",
       "bucketLimitReached": "You have reached the bucket limit. Remove tasks or increase the limit to add new tasks.",
       "bucketLimitReachedShort": "Limit reached",
-      "bucketOptions": "Bucket options"
+      "bucketOptions": "Bucket options",
+      "dragHint": "Drag cards between columns"
     },
     "pseudo": {
       "favorites": {
@@ -888,7 +924,12 @@
     "home": "Vikunja home",
     "toggleChildProjects": "Toggle sub-projects",
     "main": "Main navigation",
-    "savedFilters": "Saved filters"
+    "savedFilters": "Saved filters",
+    "sectionProjects": "Projects",
+    "newProject": "New project",
+    "personalAccount": "Personal account",
+    "changeTheme": "Change theme",
+    "today": "Today"
   },
   "misc": {
     "loading": "Loading…",
@@ -1186,7 +1227,9 @@
         "delete": "Delete",
         "favorite": "Add to Favorites",
         "unfavorite": "Remove from Favorites"
-      }
+      },
+      "doneShort": "Done",
+      "undoneShort": "Reopen"
     },
     "attributes": {
       "assignees": "Assignees",

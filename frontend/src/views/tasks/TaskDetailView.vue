@@ -34,26 +34,19 @@
 			v-else-if="visible"
 			class="task-view"
 		>
-			<BaseButton
-				v-if="!isModal"
-				class="back-button mbs-2"
-				@click="goBack()"
-			>
-				<Icon icon="arrow-left" />
-				{{ $t('task.detail.back') }}
-			</BaseButton>
-			<Heading
-				ref="heading"
-				:task="task"
-				:can-write="canWrite"
-				:has-close="isModal"
-				@close="$emit('close')"
-			/>
 			<nav
 				v-if="project?.id"
 				aria-label="Breadcrumb"
 				class="subtitle"
 			>
+				<BaseButton
+					v-if="!isModal"
+					class="crumb-back"
+					:aria-label="$t('task.detail.back')"
+					@click="goBack()"
+				>
+					<Icon icon="arrow-left" />
+				</BaseButton>
 				<template
 					v-for="p in projectList.getAncestors(project)"
 					:key="p.id"
@@ -73,9 +66,9 @@
 						{{ getProjectTitle(p) }}
 					</RouterLink>
 					<span
-						v-if="p.id !== project?.id"
-						class="has-text-grey-light"
-					> &gt; </span>
+						class="crumb-sep"
+						aria-hidden="true"
+					>/</span>
 				</template>
 				<BucketSelect
 					:task="task"
@@ -92,6 +85,15 @@
 					:class="{'is-two-thirds': canWrite}"
 					class="column detail-content"
 				>
+					<div class="detail-card">
+					<Heading
+						ref="heading"
+						:task="task"
+						:can-write="canWrite"
+						:has-close="isModal"
+						@close="$emit('close')"
+						@toggleDone="toggleTaskDone()"
+					/>
 					<div class="columns details">
 						<div
 							v-if="activeFields.assignees"
@@ -121,7 +123,7 @@
 						>
 							<div
 								v-if="activeFields.priority"
-								class="column"
+								class="column tile-priority"
 							>
 								<!-- Priority -->
 								<div class="detail-title">
@@ -142,7 +144,7 @@
 						>
 							<div
 								v-if="activeFields.dueDate"
-								class="column"
+								class="column tile-duedate"
 							>
 								<!-- Due Date -->
 								<div class="detail-title">
@@ -159,7 +161,7 @@
 										@closeOnChange="saveTask()"
 									/>
 									<BaseButton
-										v-if="task.due_date && canWrite"
+										v-if="task.due_date && +new Date(task.due_date) > 0 && canWrite"
 										class="remove"
 										:aria-label="$t('task.detail.removeDueDate')"
 										@click="() => {task.due_date = '';saveTask()}"
@@ -177,7 +179,7 @@
 						>
 							<div
 								v-if="activeFields.percentDone"
-								class="column"
+								class="column tile-percent"
 							>
 								<!-- Progress -->
 								<div class="detail-title">
@@ -215,7 +217,7 @@
 										@closeOnChange="saveTask()"
 									/>
 									<BaseButton
-										v-if="task.start_date && canWrite"
+										v-if="task.start_date && +new Date(task.start_date) > 0 && canWrite"
 										class="remove"
 										:aria-label="$t('task.detail.removeStartDate')"
 										@click="() => {task.start_date = '';saveTask()}"
@@ -250,7 +252,7 @@
 										@closeOnChange="saveTask()"
 									/>
 									<BaseButton
-										v-if="task.end_date && canWrite"
+										v-if="task.end_date && +new Date(task.end_date) > 0 && canWrite"
 										class="remove"
 										:aria-label="$t('task.detail.removeEndDate')"
 										@click="() => {task.end_date = '';saveTask()}"
@@ -442,8 +444,10 @@
 						</div>
 					</div>
 
+					</div>
 					<!-- Comments -->
 					<Comments
+						class="detail-card detail-card--comments"
 						:can-write="canWrite"
 						:task-id="taskId"
 						:project-id="task.project_id"
@@ -462,6 +466,7 @@
 					class="column is-one-third action-buttons d-print-none"
 				>
 					<template v-if="canWrite">
+						<div class="action-card action-card--primary">
 						<XButton
 							v-shortcut="SHORTCUTS.taskDetail.done"
 							:class="{'is-pending': !task.done}"
@@ -470,8 +475,10 @@
 							variant="secondary"
 							@click="toggleTaskDone()"
 						>
-							{{ task.done ? $t('task.detail.undone') : $t('task.detail.done') }}
+							<span class="mark-done__long">{{ task.done ? $t('task.detail.undone') : $t('task.detail.done') }}</span>
+							<span class="mark-done__short">{{ task.done ? $t('task.detail.undoneShort') : $t('task.detail.doneShort') }}</span>
 						</XButton>
+						<div class="action-pair">
 						<TaskSubscription
 							entity="task"
 							:entity-id="task.id"
@@ -488,6 +495,25 @@
 								task.is_favorite ? $t('task.detail.actions.unfavorite') : $t('task.detail.actions.favorite')
 							}}
 						</XButton>
+						</div>
+						<XButton
+							class="action-comment"
+							icon="comments"
+							variant="secondary"
+							@click="scrollToBottom"
+						>
+							{{ $t('task.comment.comment') }}
+						</XButton>
+						</div>
+						<details
+							class="action-fold"
+							:open="!isMobile"
+						>
+						<summary class="action-fold__summary">
+							<span>{{ $t('task.detail.actionsFold') }}</span>
+							<Icon icon="chevron-down" />
+						</summary>
+						<section class="action-card action-group">
 						
 						<span class="action-heading">{{ $t('task.detail.organization') }}</span>
 						
@@ -524,6 +550,8 @@
 							{{ $t('task.detail.actions.color') }}
 						</XButton>
 						
+						</section>
+						<section class="action-card action-group">
 						<span class="action-heading">{{ $t('task.detail.management') }}</span>
 
 						<XButton
@@ -567,6 +595,8 @@
 							{{ $t('task.detail.actions.duplicate') }}
 						</XButton>
 
+						</section>
+						<section class="action-card action-group">
 						<span class="action-heading">{{ $t('task.detail.dateAndTime') }}</span>
 
 						<XButton
@@ -616,6 +646,8 @@
 						>
 							{{ $t('task.detail.actions.repeatAfter') }}
 						</XButton>
+						</section>
+						</details>
 						<XButton
 							v-shortcut="SHORTCUTS.taskDetail.delete"
 							icon="trash-alt"
@@ -655,7 +687,7 @@ import {parseDateOrNull} from '@/helpers/parseDateOrNull'
 import {ref, reactive, computed, watch, nextTick, onBeforeUnmount, onMounted, useTemplateRef, type ComponentPublicInstance} from 'vue'
 import {useRouter, useRoute, type RouteLocation, onBeforeRouteLeave} from 'vue-router'
 import {useI18n} from 'vue-i18n'
-import {unrefElement, useDebounceFn, useElementSize, useIntersectionObserver, useMutationObserver} from '@vueuse/core'
+import {unrefElement, useDebounceFn, useElementSize, useIntersectionObserver, useMediaQuery, useMutationObserver} from '@vueuse/core'
 import {klona} from 'klona/lite'
 
 import {useTask} from '@/composables/useTask'
@@ -905,6 +937,7 @@ const projectRoute = computed(() => ({
 	hash: route.hash,
 }))
 
+const isMobile = useMediaQuery('(max-width: 768px)')
 const canWrite = computed(() => (
 	(taskQuery.task.value?.max_permission ?? 0) > PERMISSIONS.READ
 ))
@@ -1044,6 +1077,13 @@ function setActiveFields() {
 	activeFields.repeatAfter = (task.value.repeat_after ?? 0) > 0
 		|| task.value.repeat_mode !== TASK_REPEAT_MODES.REPEAT_MODE_DEFAULT
 	activeFields.startDate = Boolean(parseDateOrNull(task.value.start_date))
+	if (canWrite.value) {
+		// The design always shows these four property tiles for editors.
+		activeFields.assignees = true
+		activeFields.priority = true
+		activeFields.dueDate = true
+		activeFields.percentDone = true
+	}
 }
 
 watch(taskQuery.task, async (loaded, previous) => {
@@ -1617,5 +1657,553 @@ h2 .button {
 	.modal-dialog:has(.task-view-container.is-modal) .modal-container > .close {
 		color: var(--text);
 	}
+}
+</style>
+
+<style lang="scss">
+// Brisa detail layout: follows the "Detalle de tarea" artboard of the Claude design.
+.task-view-container {
+	--bd-surface: var(--scheme-main, #fff);
+	--bd-surface2: var(--scheme-main-bis, #f5eee6);
+	--bd-border: var(--border, #e9dfd3);
+	--bd-muted: var(--text-muted, #6b6275);
+	--bd-shadow: 0 2px 8px rgba(60, 40, 90, .10);
+
+	.task-view > .columns {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 24px;
+		align-items: flex-start;
+		margin: 0;
+	}
+
+	.task-view .detail-content {
+		flex: 999 1 460px;
+		min-width: 0;
+		width: auto;
+		max-width: none;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
+
+	// Cards
+	.detail-card,
+	.action-card {
+		background: var(--bd-surface);
+		border: 1px solid var(--bd-border);
+		border-radius: 28px;
+		box-shadow: var(--bd-shadow);
+		box-sizing: border-box;
+	}
+
+	.detail-card {
+		padding: 28px;
+		display: flex;
+		flex-direction: column;
+		gap: 22px;
+
+		> * { margin: 0 !important; }
+	}
+
+	// Title block
+	.detail-card .heading {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		margin: 0;
+		position: relative;
+
+		.task-properties {
+			flex-direction: row !important;
+			align-items: center !important;
+			flex-wrap: wrap;
+			gap: 8px !important;
+		}
+		.task-id,
+		.title.task-id {
+			font-size: 13px;
+			font-weight: 700;
+			color: var(--bd-muted);
+			margin: 0;
+		}
+		h1.title {
+			font-family: var(--brisa-heading, 'Varela Round', sans-serif);
+			font-weight: 400;
+			font-size: 30px;
+			line-height: 1.25;
+			margin: 0;
+			padding: 0;
+		}
+		.close {
+			position: absolute;
+			top: -6px;
+			inset-inline-end: -6px;
+			width: 44px;
+			height: 44px;
+			border: 1px solid var(--bd-border);
+			border-radius: 14px;
+			background: var(--bd-surface);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+	}
+
+	// Properties as tiles
+	.detail-card .columns.details {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+		gap: 12px;
+		margin: 0;
+
+		> .column {
+			width: auto;
+			max-width: none;
+			flex: none;
+			padding: 12px 16px;
+			min-height: 76px;
+			border: 1.5px solid var(--bd-border);
+			border-radius: 18px;
+			background: var(--bd-surface2);
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+			transition: border-color .18s ease;
+
+			&:hover,
+			&:focus-within { border-color: var(--primary); }
+		}
+
+		.detail-title {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			margin: 0;
+			font-size: 12px;
+			font-weight: 700;
+			letter-spacing: .06em;
+			text-transform: uppercase;
+			color: var(--bd-muted);
+
+			.icon, svg { width: 16px; height: 16px; font-size: 14px; }
+		}
+
+		.select select,
+		.input,
+		.datepicker-inline-button,
+		.priority-select select {
+			font-weight: 700;
+			font-size: 16px;
+			border: 0;
+			background: transparent;
+			box-shadow: none;
+			padding-inline: 0;
+			min-height: 0;
+			height: auto;
+		}
+	}
+
+	// Section labels inside the main card
+	.detail-card .detail-title,
+	.detail-card .task-section-title {
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: .06em;
+		text-transform: uppercase;
+		color: var(--bd-muted);
+		font-family: var(--family-primary, inherit);
+	}
+	.detail-card .description .editor,
+	.detail-card .description .tiptap__editor {
+		padding: 16px 18px;
+		border-radius: 18px;
+		background: var(--bd-surface2);
+	}
+
+	// Comments card
+	.detail-card--comments {
+		padding: 24px 28px;
+		gap: 16px;
+		.comments-heading,
+		h2 {
+			font-family: var(--brisa-heading, 'Varela Round', sans-serif);
+			font-weight: 400;
+			font-size: 20px;
+			text-transform: none;
+			letter-spacing: 0;
+			color: inherit;
+		}
+	}
+
+	// Actions column
+	.task-view .action-buttons {
+		flex: 1 1 300px;
+		max-width: 360px;
+		min-width: 260px;
+		width: auto;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+
+		.action-card {
+			padding: 16px;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+
+		.action-card--primary {
+			padding: 20px;
+			gap: 16px;
+		}
+
+		.action-pair {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 8px;
+		}
+
+		.action-group {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 8px;
+			padding: 16px 16px 18px;
+			border-radius: 24px;
+
+			.action-heading {
+				grid-column: 1 / -1;
+				margin: 0 0 0 4px;
+				font-size: 12px;
+				font-weight: 700;
+				letter-spacing: .08em;
+				text-transform: uppercase;
+				color: var(--bd-muted);
+			}
+		}
+
+		.button,
+		.base-button.button {
+			width: 100%;
+			margin: 0;
+			min-height: 44px;
+			padding: 0 12px;
+			justify-content: flex-start;
+			gap: 8px;
+			border: 1.5px solid var(--bd-border);
+			border-radius: 14px !important;
+			background: var(--bd-surface);
+			color: var(--text);
+			font-size: 14px;
+			font-weight: 700;
+			text-transform: none;
+			letter-spacing: 0;
+			box-shadow: none !important;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+
+			&:hover {
+				background: var(--primary-soft, var(--bd-surface2));
+				border-color: var(--primary);
+				color: var(--primary);
+			}
+		}
+
+		.button--mark-done,
+		.button--mark-done.button {
+			min-height: 52px;
+			justify-content: center;
+			border: 0;
+			border-radius: 999px !important;
+			background: var(--success, #1f7a55) !important;
+			color: #fff !important;
+			font-size: 16px;
+			&:hover { filter: brightness(1.08); color: #fff; }
+		}
+
+		.action-pair .button { justify-content: center; }
+
+		> .button.is-danger,
+		> .button.is-outlined {
+			justify-content: center;
+			border-radius: 999px !important;
+			background: transparent;
+			color: var(--bd-muted);
+			&:hover { background: var(--danger-soft, #fde4dc); border-color: var(--danger, #e8573a); color: inherit; }
+		}
+	}
+}
+
+// Phones: one column, actions folded under the content, comfortable edges
+@media (max-width: 768px) {
+	.task-view-container {
+		.detail-card { padding: 20px; border-radius: 24px; gap: 16px; }
+		.detail-card--comments { padding: 20px; }
+		.detail-card .heading h1.title { font-size: 24px; }
+		.detail-card .columns.details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; > .column { min-height: 64px; padding: 10px 14px; } }
+		.task-view .detail-content,
+		.task-view .action-buttons { flex: 1 1 100%; max-width: none; min-width: 0; }
+		.task-view .action-buttons .button { min-height: 48px; }
+	}
+}
+</style>
+
+<style lang="scss">
+.task-view-container .detail-card .columns.details {
+	> .tile-priority { order: 1; }
+	> .tile-duedate { order: 2; }
+	> .assignees { order: 3; }
+	> .tile-percent { order: 4; }
+}
+.task-view-container .detail-card .heading .task-properties {
+	justify-content: flex-start !important;
+	align-items: center !important;
+	align-self: flex-start;
+	width: auto;
+	text-align: start;
+}
+.task-view-container .detail-card .heading .task-properties .title.task-id,
+.task-view-container .detail-card .heading .task-properties > div {
+	justify-content: flex-start;
+	text-align: start;
+}
+</style>
+
+<style lang="scss">
+.task-view-container .detail-card .columns.details > .column {
+	background: var(--scheme-main-bis, #f5eee6) !important;
+	.multiselect, .multiselect .input-wrapper, .multiselect input, .datepicker, .datepicker-inline-button, .button.is-small {
+		background: transparent !important;
+		box-shadow: none !important;
+		border: 0 !important;
+		padding-inline: 0 !important;
+	}
+	.datepicker-inline-button, .datepicker { font-weight: 700; font-size: 16px; color: var(--text-muted, #6b6275); }
+	.is-danger, .remove-date { flex-shrink: 0; }
+}
+.task-view-container .task-view .action-buttons .action-group .button {
+	padding-inline: 10px !important;
+	gap: 6px;
+	font-size: 13.5px;
+}
+</style>
+
+<style lang="scss">
+@media (max-width: 768px) {
+	.task-view-container .task-view .detail-card .columns.details {
+		display: grid !important;
+		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+		gap: 8px;
+		> .column { width: auto !important; flex: none !important; min-width: 0; }
+	}
+	.task-view-container .task-view > .columns { display: flex !important; flex-direction: column; gap: 16px; }
+	.task-view-container .task-view .detail-content,
+	.task-view-container .task-view .action-buttons {
+		flex: 1 1 auto !important;
+		width: 100% !important;
+		max-width: none !important;
+		min-width: 0;
+	}
+}
+</style>
+
+<style lang="scss">
+// ===== Round 2: strict match with the design =====
+.task-view-container {
+	// Top bar: breadcrumb row + single close button
+	.task-view { position: relative; }
+	.task-view > nav.subtitle {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		margin: 0 0 12px;
+		padding-inline-end: 56px;
+		font-size: 14px;
+		color: var(--text-muted, #6b6275);
+		font-family: var(--family-primary, inherit);
+
+		a, .bucket-name, > span { font-size: 14px; font-weight: 700; color: var(--text-muted, #6b6275); text-decoration: none; }
+		.has-text-grey-light { font-weight: 400; }
+		.bucket-name {
+			padding: 2px 12px;
+			border-radius: 999px;
+			background: var(--amber-soft, #fcefc7);
+			color: var(--text, #2b2433);
+			font-size: 13px;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			min-height: 28px;
+		}
+		.change-indicator { display: none; }
+	}
+	.task-view .detail-card .heading { position: static; }
+	.task-view .heading .close {
+		position: absolute !important;
+		top: 0;
+		inset-inline-end: 0;
+		width: 44px;
+		height: 44px;
+		border: 1px solid var(--border, #e9dfd3);
+		border-radius: 14px;
+		background: var(--scheme-main, #fff);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		z-index: 2;
+	}
+	// The modal's own big close button duplicates it
+	.is-modal ~ .close,
+	.modal-content > .close,
+	.modal-container > .close { display: none; }
+
+	// Title row with circular check
+	.heading-title-row { display: flex; align-items: flex-start; gap: 16px; }
+	.heading-check {
+		flex-shrink: 0;
+		width: 30px;
+		height: 30px;
+		margin-top: 4px;
+		border-radius: 50%;
+		border: 2px solid var(--text-muted, #6b6275);
+		background: var(--scheme-main, #fff);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: #fff;
+		transition: background-color .18s ease, border-color .18s ease;
+		&:hover { border-color: var(--success, #1f7a55); }
+		&.is-done { background: var(--success, #1f7a55); border-color: var(--success, #1f7a55); }
+	}
+	.heading-title-row h1.title { flex: 1; min-width: 0; }
+
+	// Four tiles in a row whenever the card is wide enough
+	.detail-card .columns.details { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
+
+	// Labels as chips with a dot, dashed "add" chip
+	.detail-card .labels-list .tag,
+	.detail-card .labels-list .tags .tag {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 12px;
+		border-radius: 999px;
+		font-size: 13px;
+		font-weight: 700;
+		min-height: 28px;
+		&::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .85; }
+	}
+	.detail-card .labels-list input {
+		min-height: 32px;
+		padding: 0 12px;
+		border: 1.5px dashed var(--border, #e9dfd3) !important;
+		border-radius: 999px !important;
+		background: transparent !important;
+		font-size: 13px;
+		font-weight: 700;
+	}
+
+	// Actions fold: always open on desktop, summary only on phones
+	.action-fold { display: flex; flex-direction: column; gap: 16px; }
+	.action-fold__summary { display: none; list-style: none; }
+	.action-fold__summary::-webkit-details-marker { display: none; }
+	.action-comment { display: none !important; }
+}
+
+@media (max-width: 768px) {
+	.task-view-container {
+		.action-fold {
+			background: var(--scheme-main, #fff);
+			border: 1px solid var(--border, #e9dfd3);
+			border-radius: 24px;
+			box-shadow: 0 2px 8px rgba(60, 40, 90, .10);
+			gap: 14px;
+			padding-bottom: 4px;
+			&[open] { padding-bottom: 14px; }
+		}
+		.action-fold__summary {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			min-height: 56px;
+			padding: 0 20px;
+			cursor: pointer;
+			font-family: var(--brisa-heading, 'Varela Round', sans-serif);
+			font-size: 18px;
+			> span { flex: 1; }
+		}
+		.action-fold[open] .action-fold__summary svg { transform: rotate(180deg); }
+		.action-fold .action-card { border: 0; box-shadow: none; padding: 0 16px; }
+
+		// Sticky bottom bar: Completar + Comentar (+ icon-only favorite/subscription)
+		.task-view .action-buttons { position: relative; }
+		.task-view .action-buttons .action-card--primary {
+			position: fixed;
+			inset-inline: 0;
+			bottom: 0;
+			z-index: 30;
+			flex-direction: row;
+			align-items: center;
+			gap: 8px;
+			padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+			border-radius: 0;
+			border-width: 1px 0 0;
+			box-shadow: 0 -4px 16px rgba(60, 40, 90, .10);
+			.button--mark-done { flex: 1 1 0; min-height: 52px; font-size: 15px; width: auto; }
+			.action-comment { display: inline-flex !important; flex: 1 1 0; width: auto; min-height: 52px; justify-content: center; border-radius: 999px !important; background: var(--primary) !important; color: var(--primary-invert, #fff) !important; border: 0; }
+			.action-pair { display: flex; gap: 6px; }
+			.action-pair .button { width: 48px; min-width: 48px; height: 48px; padding: 0 !important; justify-content: center; font-size: 0; gap: 0; border-radius: 50% !important; }
+			.action-pair .button svg { font-size: 18px; }
+		}
+		.task-view { padding-bottom: 96px; }
+	}
+}
+</style>
+
+<style lang="scss">
+.task-view-container .action-fold { display: block; }
+.task-view-container .action-fold > .action-card { margin: 0 0 16px; }
+.task-view-container .action-fold > .action-card:last-child { margin-bottom: 0; }
+.task-view-container .action-buttons > .action-fold { margin: 0; }
+@media (max-width: 768px) {
+	.task-view-container .action-fold > .action-card { margin: 0 0 14px; }
+}
+</style>
+
+<style lang="scss">
+.task-view-container .task-view .action-buttons > .button.is-danger,
+.task-view-container .task-view .action-buttons > .base-button.is-danger {
+	width: 100%;
+	min-height: 44px;
+	justify-content: center;
+	gap: 8px;
+	border: 1.5px solid var(--border, #e9dfd3) !important;
+	border-radius: 999px !important;
+	background: transparent !important;
+	color: var(--text-muted, #6b6275) !important;
+	box-shadow: none !important;
+	font-size: 14px;
+	font-weight: 700;
+	&:hover {
+		background: var(--coral-soft, #fde4dc) !important;
+		border-color: var(--danger, #e8573a) !important;
+		color: var(--text, #2b2433) !important;
+	}
+}
+.mark-done__short { display: none; }
+@media (max-width: 768px) {
+	.task-view .action-buttons .action-card--primary .button--mark-done {
+		.mark-done__long { display: none; }
+		.mark-done__short { display: inline; }
+	}
+}
+.task-view-container .detail-card .columns.details .date-input { position: relative; display: flex; align-items: center; min-width: 0; }
+.task-view-container .detail-card .columns.details .date-input .remove {
+	position: absolute; inset-inline-end: -4px; inset-block-start: 50%; transform: translateY(-50%);
+	inline-size: 28px; block-size: 28px; display: flex; align-items: center; justify-content: center; border-radius: 8px;
 }
 </style>

@@ -92,6 +92,24 @@
 					</BaseButton>
 				</template>
 
+				<DropdownItem :to="{ name: 'projects.index' }">
+					{{ $t('project.projects') }}
+				</DropdownItem>
+				<DropdownItem :to="{ name: 'labels.index' }">
+					{{ $t('label.title') }}
+				</DropdownItem>
+				<DropdownItem :to="{ name: 'teams.index' }">
+					{{ $t('team.title') }}
+				</DropdownItem>
+				<DropdownItem
+					v-if="timeTrackingMenuEnabled"
+					:to="{ name: 'time-tracking' }"
+				>
+					{{ $t('timeTracking.title') }}
+				</DropdownItem>
+				<DropdownItem :to="{ name: 'trash' }">
+					{{ $t('trash.title') }}
+				</DropdownItem>
 				<DropdownItem :to="{ name: 'user.settings' }">
 					{{ $t('user.settings.title') }}
 				</DropdownItem>
@@ -151,6 +169,7 @@ import {useCurrentProject} from '@/composables/useCurrentProject'
 import {useLegalLinks} from '@/composables/useLegalLinks'
 
 const baseStore = useBaseStore()
+const timeTrackingMenuEnabled = computed(() => useConfigStore().isProFeatureEnabled(PRO_FEATURE.TIME_TRACKING))
 const {currentProject} = useCurrentProject()
 const background = computed(() => baseStore.background)
 const canWriteCurrentProject = computed(() =>

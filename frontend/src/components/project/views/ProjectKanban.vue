@@ -19,6 +19,11 @@
 
 		<template #default>
 			<div class="kanban-view">
+				<ProjectViewHeader
+					:project="project"
+					:subtitle="$t('project.kanban.dragHint')"
+					class="kanban-view__header"
+				/>
 				<div
 					:class="{ 'is-loading': showInitialLoading, 'is-dragging': drag || dragBucket }"
 					class="kanban kanban-bucket-container loader-container"
@@ -54,6 +59,11 @@
 									>
 										<Icon icon="check-double" />
 									</span>
+									<span
+										class="bucket-dot"
+										:class="bucketTone(bucket, bucketIndex)"
+										aria-hidden="true"
+									/>
 									<h2
 										class="title input"
 										:contenteditable="(bucketTitleEditable && canWrite && !collapsedBuckets[bucket.id]) ? true : undefined"
@@ -66,7 +76,7 @@
 										{{ bucket.title }}
 									</h2>
 									<span
-										v-if="bucket.limit > 0 || alwaysShowBucketTaskCount"
+										v-if="bucket.id !== 0"
 										v-tooltip="isBucketFull(bucket) ? $t('project.kanban.bucketLimitReached') : ''"
 										:class="{'is-max': isBucketFull(bucket)}"
 										class="limit"
@@ -328,6 +338,7 @@ import {useTaskDragState} from '@/composables/useTaskDragState'
 import {useAuthStore} from '@/stores/auth'
 
 import ProjectWrapper from '@/components/project/ProjectWrapper.vue'
+import ProjectViewHeader from '@/components/project/partials/ProjectViewHeader.vue'
 import FilterPopup from '@/components/project/partials/FilterPopup.vue'
 import KanbanCard from '@/components/tasks/partials/KanbanCard.vue'
 import Dropdown from '@/components/misc/Dropdown.vue'
@@ -381,7 +392,12 @@ const {createNewTask, isLoading: quickAddLoading} = useQuickAddTask()
 const {setDraggedTask} = useTaskDragState()
 const authStore = useAuthStore()
 
-const alwaysShowBucketTaskCount = computed(() => authStore.settings.frontend_settings.always_show_bucket_task_count)
+// Brisa: every column shows its task count and a colour dot (done = green)
+const BUCKET_TONES = ['is-muted', 'is-primary', 'is-amber', 'is-teal', 'is-coral'] as const
+function bucketTone(bucket: BucketResponse, index: number) {
+	if (bucket.id !== 0 && view.value?.done_bucket_id === bucket.id) return 'is-green'
+	return BUCKET_TONES[index % BUCKET_TONES.length]
+}
 const {handleTaskDropToProject} = useTaskDragToProject()
 const positionMutation = useUpdateTaskPositionMutation()
 const moveMutation = useMoveTaskMutation()
@@ -480,7 +496,6 @@ function openTask(task: TaskResponse) {
 	router.push({
 		name: 'task.detail',
 		params: {id: task.id},
-		state: {backdropView: router.currentRoute.value.fullPath},
 	})
 }
 
@@ -1109,5 +1124,28 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 .move-card-leave-to,
 .move-card-leave-active {
 	display: none;
+}
+.kanban-view__header { margin-block-end: 20px; }
+.kanban-view:has(.kanban-view__header) .kanban { block-size: calc(#{$crazy-height-calculation} - 72px); }
+.bucket-dot {
+	inline-size: 12px;
+	block-size: 12px;
+	border-radius: 50%;
+	flex-shrink: 0;
+	background: var(--text-muted, #6b6275);
+	&.is-primary { background: var(--primary); }
+	&.is-amber { background: var(--amber, #e0a100); }
+	&.is-teal { background: var(--teal, #1e9e94); }
+	&.is-coral { background: var(--coral, #e8573a); }
+	&.is-green { background: var(--green, #2f9e6e); }
+}
+.bucket-header .limit {
+	font-size: 13px;
+	font-weight: 700;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: var(--scheme-main, #fff);
+	color: var(--text-muted, #6b6275);
+	&.is-max { color: var(--coral, #e8573a); }
 }
 </style>

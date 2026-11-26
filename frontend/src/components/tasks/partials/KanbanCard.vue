@@ -223,7 +223,6 @@ function openTaskDetail() {
 	router.push({
 		name: 'task.detail',
 		params: {id: props.task.id},
-		state: {backdropView: router.currentRoute.value.fullPath},
 	})
 }
 

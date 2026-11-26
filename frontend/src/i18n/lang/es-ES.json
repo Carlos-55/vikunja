@@ -13,7 +13,51 @@
 		"project": {
 			"importText": "Importa tus proyectos y tareas de otros servicios a Vikunja:",
 			"import": "Importa tus datos a Vikunja"
-		}
+		},
+		"dashboard": {
+			"searchLabel": "Buscar tareas",
+			"searchPlaceholder": "Buscar tareas…",
+			"newTask": "Nueva tarea",
+			"summary": "Resumen",
+			"thisWeek": "Esta semana",
+			"nothingUpcoming": "No hay tareas próximas con fecha.",
+			"stats": {
+				"today": "Para hoy",
+				"todayHint": "Ninguna completada aún | 1 ya completada | {count} ya completadas",
+				"started": "En curso",
+				"startedHint": "Ninguna vence mañana | 1 vence mañana | {count} vencen mañana",
+				"doneWeek": "Hechas esta semana",
+				"doneWeekHint": "¡buen ritmo!"
+			}
+		},
+		"welcomeNightOwl": "Hola, ave nocturna {username}",
+		"welcomeNightBurning": "¿Trabajando de madrugada, {username}?",
+		"welcomeNightQuiet": "Horas tranquilas, {username}",
+		"welcomeNightLate": "Ya es tarde, {username}",
+		"welcomeNightMoonlit": "¿Planeando a la luz de la luna, {username}?",
+		"welcomeMorningHey": "Hola {username}, ¿listo para empezar?",
+		"welcomeMorningFresh": "Buen comienzo, {username}",
+		"welcomeMorningCoffee": "¿Café y tareas, {username}?",
+		"welcomeMorningRise": "Arriba y a planear, {username}",
+		"welcomeMorningBack": "Bienvenido de nuevo, {username}",
+		"welcomeMondayFresh": "Semana nueva, {username}",
+		"welcomeTuesday": "Feliz martes, {username}",
+		"welcomeWednesdayMid": "Ya es mitad de semana, {username}",
+		"welcomeThursday": "Ya casi, {username}",
+		"welcomeFridayPush": "¿Último empujón del viernes, {username}?",
+		"welcomeSaturday": "Modo fin de semana, {username}",
+		"welcomeSundaySession": "¿Sesión de domingo, {username}?",
+		"welcomeDayBack": "De vuelta, {username}",
+		"welcomeDayFocus": "A concentrarse, {username}",
+		"welcomeDayKeepGoing": "Sigue así, {username}",
+		"welcomeDayWhatsNext": "¿Qué sigue, {username}?",
+		"welcomeDayGood": "Buenas tardes, {username}",
+		"welcomeEveningWind": "¿Cerrando el día, {username}?",
+		"welcomeEveningReturns": "{username} está de vuelta",
+		"welcomeEveningWrap": "¿Hora de terminar, {username}?",
+		"welcomeEveningOneMore": "¿Una cosa más, {username}?",
+		"welcomeEveningStill": "¿Sigues en ello, {username}?",
+		"goToOverview": "Ir al inicio"
 	},
 	"ready": {
 		"loading": "Vikunja está cargando…",
@@ -52,7 +96,30 @@
 			"hidePassword": "Ocultar la contraseña",
 			"noAccountYet": "¿Aún no tienes una cuenta?",
 			"alreadyHaveAnAccount": "¿Ya tienes una cuenta?",
-			"remember": "Mantener la sesión abierta"
+			"remember": "Mantener la sesión abierta",
+			"passwordPlaceholder": "Tu contraseña",
+			"resetPasswordSuccess": "¡Revisa tu correo! Te enviamos instrucciones para restablecer tu contraseña.",
+			"openIdGeneralError": "Ocurrió un error al autenticar con el servicio externo.",
+			"openIdTotpRequired": "Tu cuenta requiere verificación en dos pasos. Escribe tu código TOTP e inicia sesión de nuevo.",
+			"openIdTotpSubmit": "Continuar",
+			"oauthMissingParams": "Faltan parámetros OAuth obligatorios: {params}",
+			"oauthRedirectedToApp": "Se te redirigió a la aplicación. Ya puedes cerrar esta pestaña.",
+			"desktopTryDemo": "Probar la demo",
+			"desktopCustomServer": "URL de servidor propio",
+			"desktopCustomServerDescription": "Escribe la URL de tu servidor de Vikunja para empezar.",
+			"desktopWaitingForAuth": "Esperando la autenticación…",
+			"desktopOAuthError": "Falló la autenticación: {error}",
+			"usernameMustNotContainSpace": "El nombre de usuario no puede tener espacios.",
+			"usernameMustNotLookLikeUrl": "El nombre de usuario no puede parecer una URL.",
+			"passwordNotMin": "La contraseña debe tener al menos 8 caracteres.",
+			"passwordNotMax": "La contraseña puede tener como máximo 72 caracteres.",
+			"registrationDisabled": "El registro está desactivado.",
+			"passwordResetTokenMissing": "Falta el código para restablecer la contraseña.",
+			"registrationFailed": "Ocurrió un error en el registro. Revisa los datos e inténtalo de nuevo.",
+			"registrationConfirmEmail": "¡Tu cuenta se creó! Revisa tu correo y abre el enlace de confirmación antes de iniciar sesión.",
+			"inviteInvalid": "Este enlace de invitación no es válido o ya caducó.",
+			"inviteLoadFailed": "No se pudo cargar la invitación. Inténtalo de nuevo.",
+			"inviteTeams": "Te unirás a: {teams}"
 		},
 		"settings": {
 			"title": "Ajustes",
@@ -236,7 +303,29 @@
 			"title": "Lista",
 			"add": "Añadir",
 			"empty": "Este proyecto está actualmente vacío.",
-			"editTask": "Editar Tarea"
+			"editTask": "Editar Tarea",
+			"addPlaceholder": "Añadir una tarea…",
+			"newTaskCta": "Crea una tarea.",
+			"sort": "Ordenar",
+			"filterLabel": "Filtrar",
+			"manualOrder": "Orden manual",
+			"groupByDate": "Agrupar por fecha",
+			"emptyFilter": "Ninguna tarea coincide con este filtro.",
+			"openCount": "Ninguna tarea abierta | 1 tarea abierta | {count} tareas abiertas",
+			"dueWeekCount": "ninguna vence esta semana | 1 vence esta semana | {count} vencen esta semana",
+			"quick": {
+				"all": "Todas",
+				"high": "Prioridad alta",
+				"week": "Esta semana",
+				"nodate": "Sin fecha"
+			},
+			"groups": {
+				"today": "Hoy",
+				"week": "Esta semana",
+				"later": "Más adelante",
+				"nodate": "Sin fecha",
+				"done": "Hechas"
+			}
 		},
 		"gantt": {
 			"title": "Gantt",
@@ -259,8 +348,8 @@
 			"doneBucketSavedSuccess": "El contenedor completado se ha guardado correctamente.",
 			"deleteLast": "No puedes eliminar el último contenedor.",
 			"addTaskPlaceholder": "Introduce el nuevo título de la tarea…",
-			"addTask": "Añadir una tarea",
-			"addAnotherTask": "Añadir otra tarea",
+			"addTask": "Añadir tarjeta",
+			"addAnotherTask": "Añadir tarjeta",
 			"addBucketPlaceholder": "Introduzca el nuevo título del contenedor…",
 			"deleteHeaderBucket": "Eliminar el contenedor",
 			"deleteBucketText1": "¿Estás seguro de que quieres eliminar este contenedor?",
@@ -268,12 +357,39 @@
 			"deleteBucketSuccess": "El contenedor se ha eliminado con éxito.",
 			"bucketTitleSavedSuccess": "El título del contenedor se ha guardado con éxito.",
 			"bucketLimitSavedSuccess": "El límite del contenedor se ha guardado con éxito.",
-			"collapse": "Contraer este contenedor"
+			"collapse": "Contraer este contenedor",
+			"defaultBucket": "Columna por defecto",
+			"defaultBucketHint": "Las tareas creadas sin columna se añadirán a esta.",
+			"defaultBucketSavedSuccess": "La columna por defecto se ha guardado.",
+			"addBucket": "Nueva columna",
+			"bucketLimitReached": "Has alcanzado el límite de la columna. Quita tareas o aumenta el límite para añadir nuevas.",
+			"bucketLimitReachedShort": "Límite alcanzado",
+			"bucketOptions": "Opciones de la columna",
+			"dragHint": "Arrastra las tarjetas entre columnas"
 		},
 		"pseudo": {
 			"favorites": {
 				"title": "Favoritos"
 			}
+		},
+		"views": {
+			"header": "Editar vistas",
+			"title": "Título",
+			"actions": "Acciones",
+			"kind": "Tipo",
+			"bucketConfigMode": "Modo de configuración de columnas",
+			"bucketConfig": "Configuración de columnas",
+			"bucketConfigManual": "Manual",
+			"filter": "Filtro",
+			"create": "Crear vista",
+			"createSuccess": "La vista se ha creado.",
+			"titleRequired": "Escribe un título.",
+			"delete": "Eliminar esta vista",
+			"edit": "Editar esta vista",
+			"deleteText": "¿Seguro que quieres eliminar esta vista? Ya no podrás usarla para ver las tareas de este proyecto. No se borrará ninguna tarea. ¡No se puede deshacer!",
+			"deleteSuccess": "La vista se ha eliminado.",
+			"onlyAdminsCanEdit": "Solo los administradores del proyecto pueden editar vistas.",
+			"updateSuccess": "La vista se ha actualizado."
 		}
 	},
 	"filters": {
@@ -342,11 +458,21 @@
 		"invalidPassword": "La contraseña es inválida."
 	},
 	"navigation": {
-		"overview": "Resumen",
+		"overview": "Inicio",
 		"upcoming": "Próximas",
 		"settings": "Ajustes",
 		"imprint": "Imprimir",
-		"privacy": "Política de privacidad"
+		"privacy": "Política de privacidad",
+		"sectionProjects": "Proyectos",
+		"newProject": "Nuevo proyecto",
+		"personalAccount": "Cuenta personal",
+		"changeTheme": "Cambiar tema",
+		"closeSidebar": "Cerrar menú lateral",
+		"home": "Inicio",
+		"main": "Navegación principal",
+		"savedFilters": "Filtros guardados",
+		"toggleChildProjects": "Mostrar u ocultar subproyectos",
+		"today": "Hoy"
 	},
 	"misc": {
 		"loading": "Cargando…",
@@ -387,7 +513,25 @@
 			"thisWeekend": "Este fin de semana",
 			"laterThisWeek": "Más tarde esta semana",
 			"nextWeek": "La próxima semana",
-			"chooseDate": "Elige una fecha"
+			"chooseDate": "Elige una fecha",
+			"nextWeekend": "Próximo fin de semana",
+			"endOfMonth": "Fin de mes",
+			"inAMonth": "En un mes",
+			"quickSelect": "Selección rápida",
+			"clear": "Borrar",
+			"noDate": "Sin fecha",
+			"previousMonth": "Mes anterior",
+			"nextMonth": "Mes siguiente",
+			"time": {
+				"hours": "Horas",
+				"minutes": "Minutos",
+				"hourUp": "Una hora más tarde",
+				"hourDown": "Una hora antes",
+				"minuteUp": "Cinco minutos más tarde",
+				"minuteDown": "Cinco minutos antes"
+			},
+			"month": "Mes",
+			"year": "Año"
 		},
 		"editor": {
 			"edit": "Editar",
@@ -404,7 +548,11 @@
 			"horizontalRule": "Regla Horizontal"
 		},
 		"multiselect": {
-			"selectPlaceholder": "Clic o Enter para seleccionar"
+			"selectPlaceholder": "Clic o Enter para seleccionar",
+			"createPlaceholder": "Crear",
+			"removeItem": "Quitar este elemento",
+			"clear": "Borrar selección",
+			"moreResultsHint": "Mostrando las primeras {shown} de {total} coincidencias. Afina la búsqueda para ver el resto."
 		},
 		"datepickerRange": {
 			"to": "Para",
@@ -466,18 +614,22 @@
 		"checklistTotal": "{checked} de {total} tareas",
 		"checklistAllDone": "{total} tareas",
 		"show": {
-			"titleCurrent": "Tareas en Curso",
+			"titleCurrent": "Para hoy",
 			"overdue": "Mostrar tareas vencidas",
 			"fromuntil": "Tareas desde {from} hasta {until}",
 			"select": "Seleccionar un rango de fechas",
-			"noTasks": "Nada que hacer — ¡Que tenga un buen día!"
+			"noTasks": "Nada que hacer — ¡Que tenga un buen día!",
+			"noDates": "Mostrar tareas sin fecha",
+			"filterByLabel": "Filtrando por la etiqueta {label}",
+			"clearLabelFilter": "Quitar filtro de etiqueta",
+			"savedFilterIgnored": "Tu filtro guardado de inicio no se aplica al ver tareas por etiqueta."
 		},
 		"detail": {
-			"chooseDueDate": "Clic aquí para establecer fecha de vencimiento",
-			"chooseStartDate": "Clic aquí para establecer fecha de inicio",
-			"chooseEndDate": "Clic aquí para establecer fecha de fin",
+			"chooseDueDate": "Sin fecha",
+			"chooseStartDate": "Sin fecha",
+			"chooseEndDate": "Sin fecha",
 			"move": "Mover tarea a un proyecto diferente",
-			"done": "Marcar tarea como ¡completada!",
+			"done": "Marcar como completada",
 			"undone": "Marcar como sin terminar",
 			"created": "Creado {0} por {1}",
 			"updated": "Actualizado {0}",
@@ -486,23 +638,48 @@
 			"belongsToProject": "Esta tarea pertenece al proyecto '{project}'",
 			"due": "Vence {at}",
 			"actions": {
-				"assign": "Asignar al Usuario",
-				"label": "Añadir Etiquetas",
-				"priority": "Establecer prioridad",
-				"dueDate": "Establecer Fecha Límite",
-				"startDate": "Establecer Fecha de Inicio",
-				"endDate": "Establecer Fecha de Fin",
-				"reminders": "Definir Recordatorios",
-				"repeatAfter": "Definir Intervalo de Repetición",
-				"percentDone": "Definir Progreso",
-				"attachments": "Añadir Adjuntos",
-				"relatedTasks": "Añadir una Relación",
+				"assign": "Asignar",
+				"label": "Etiquetas",
+				"priority": "Prioridad",
+				"dueDate": "Límite",
+				"startDate": "Inicio",
+				"endDate": "Fin",
+				"reminders": "Recordatorio",
+				"repeatAfter": "Repetir",
+				"percentDone": "Progreso",
+				"attachments": "Adjuntos",
+				"relatedTasks": "Relación",
 				"moveProject": "Mover",
-				"color": "Definir Color",
-				"delete": "Eliminar",
-				"favorite": "Añadir a Favoritos",
-				"unfavorite": "Sacar de Favoritos"
-			}
+				"color": "Color",
+				"delete": "Eliminar tarea",
+				"favorite": "Favorita",
+				"unfavorite": "Quitar favorita",
+				"duplicate": "Duplicar",
+				"timeTracking": "Tiempo"
+			},
+			"organization": "Organización",
+			"management": "Gestión",
+			"dateAndTime": "Fechas",
+			"actionsFold": "Acciones",
+			"removeDueDate": "Quitar fecha límite",
+			"removeStartDate": "Quitar fecha de inicio",
+			"removeEndDate": "Quitar fecha de fin",
+			"removeRepeat": "Quitar repetición",
+			"removeAssignee": "Quitar a {user} como responsable",
+			"titleRequired": "El título de la tarea no puede estar vacío.",
+			"deleteSuccess": "La tarea se ha movido a la papelera.",
+			"duplicateSuccess": "La tarea se ha duplicado.",
+			"noBucket": "Sin columna",
+			"bucketSelectLabel": "Columna del tablero: {bucket}",
+			"bucketChangedSuccess": "Se ha cambiado la columna de la tarea.",
+			"back": "Volver al proyecto",
+			"overdue": "Vencida",
+			"closeTaskDetail": "Cerrar detalle de la tarea",
+			"title": "Detalle de la tarea",
+			"markAsDone": "Marcar '{task}' como hecha",
+			"scrollToBottom": "Ir al final",
+			"doneShort": "Completar",
+			"undoneShort": "Reabrir"
 		},
 		"attributes": {
 			"assignees": "Responsables",
@@ -521,7 +698,12 @@
 			"repeat": "Repetir",
 			"startDate": "Fecha de Inicio",
 			"title": "Título",
-			"updated": "Actualizado"
+			"updated": "Actualizado",
+			"project": "Proyecto",
+			"comment": "{count} comentario | {count} comentarios",
+			"commentCount": "Número de comentarios",
+			"attachment": "{count} adjunto | {count} adjuntos",
+			"doneAt": "Hecha el"
 		},
 		"subscription": {
 			"subscribedProject": "Actualmente estás suscrito a este proyecto y recibirás notificaciones de cambios.",
@@ -548,7 +730,11 @@
 			"setAsCover": "Crear portada",
 			"unsetAsCover": "Quitar portada",
 			"successfullyChangedCoverImage": "La imagen de portada fue cambiada con éxito.",
-			"usedAsCover": "Imagen de portada"
+			"usedAsCover": "Imagen de portada",
+			"deleteSuccess": "El adjunto se ha eliminado.",
+			"play": "Reproducir",
+			"playFile": "Reproducir {file}",
+			"audioError": "No se pudo reproducir este audio."
 		},
 		"comment": {
 			"title": "Comentarios",
@@ -559,7 +745,14 @@
 			"delete": "Eliminar este comentario",
 			"deleteText1": "¿Está seguro que desea eliminar este comentario?",
 			"deleteSuccess": "El comentario fue eliminado con éxito.",
-			"addedSuccess": "El comentario fue añadido con éxito."
+			"addedSuccess": "El comentario fue añadido con éxito.",
+			"placeholder": "Escribe un comentario; pulsa '/' para más opciones…",
+			"permalink": "Copiar enlace a este comentario",
+			"sortNewestFirst": "Más recientes primero",
+			"sortOldestFirst": "Más antiguos primero",
+			"reply": "Responder",
+			"jumpToOriginal": "Ir al comentario original",
+			"deletedComment": "comentario eliminado"
 		},
 		"deferDueDate": {
 			"title": "Aplazar fecha de vencimiento",
@@ -568,7 +761,7 @@
 			"1week": "1 semana"
 		},
 		"assignee": {
-			"placeholder": "Escriba para asignar un usuario…",
+			"placeholder": "Sin asignar",
 			"selectPlaceholder": "Asignar este usuario",
 			"assignSuccess": "El usuario ha sido asignado con éxito.",
 			"unassignSuccess": "El usuario ha sido desasignado con éxito."
@@ -582,7 +775,11 @@
 				"header": "Eliminar esta etiqueta",
 				"text1": "¿Está seguro que quiere eliminar esta etiqueta?",
 				"text2": "Esto lo eliminará de todas las tareas y no se podrá restaurar."
-			}
+			},
+			"placeholder": "+ Etiqueta",
+			"linkShareCannotCreate": "No se pueden crear etiquetas desde un enlace compartido. Solo puedes añadir las que ya usa este proyecto.",
+			"removeLabel": "Quitar la etiqueta {label}",
+			"createFailed": "Estas etiquetas no se pudieron crear y no se añadieron: {labels}"
 		},
 		"priority": {
 			"unset": "Sin definir",
@@ -624,7 +821,10 @@
 			"onStartDate": "En la fecha de inicio",
 			"onEndDate": "En la fecha de fin",
 			"custom": "Personalizado",
-			"dateAndTime": "Fecha y hora"
+			"dateAndTime": "Fecha y hora",
+			"periodUnit": "Unidad de tiempo",
+			"periodDirection": "Antes o después",
+			"periodRelativeTo": "Relativo a"
 		},
 		"repeat": {
 			"everyDay": "Cada Día",
@@ -748,6 +948,12 @@
 			"labels": "Ir a etiquetas",
 			"teams": "Ir a equipos",
 			"projects": "Navegar a proyectos"
+		},
+		"list": {
+			"title": "Lista de tareas",
+			"navigateDown": "Resaltar la siguiente tarea",
+			"navigateUp": "Resaltar la tarea anterior",
+			"open": "Abrir la tarea resaltada"
 		}
 	},
 	"update": {
@@ -874,6 +1080,42 @@
 			"days": "día|días",
 			"weeks": "semana|semanas",
 			"years": "año|años"
+		}
+	},
+	"trash": {
+		"title": "Papelera",
+		"open": "Abrir papelera",
+		"inTrash": "En la papelera",
+		"restore": "Restaurar",
+		"deleteForever": "Eliminar para siempre",
+		"empty": "Vaciar papelera",
+		"noTasks": "No hay tareas en la papelera.",
+		"noProjects": "No hay proyectos en la papelera."
+	},
+	"timeTracking": {
+		"title": "Control de tiempo"
+	},
+	"sorting": {
+		"manually": "Manual",
+		"apply": "Aplicar orden",
+		"description": "Elige cómo se ordenan las tareas de esta lista. En orden manual puedes arrastrarlas para reordenarlas.",
+		"options": {
+			"titleAsc": "Título (A–Z)",
+			"titleDesc": "Título (Z–A)",
+			"priorityDesc": "Prioridad (más alta primero)",
+			"priorityAsc": "Prioridad (más baja primero)",
+			"dueDateAsc": "Fecha límite (más próxima primero)",
+			"dueDateDesc": "Fecha límite (más lejana primero)",
+			"startDateAsc": "Fecha de inicio (más próxima primero)",
+			"startDateDesc": "Fecha de inicio (más lejana primero)",
+			"endDateAsc": "Fecha de fin (más próxima primero)",
+			"endDateDesc": "Fecha de fin (más lejana primero)",
+			"percentDoneDesc": "% hecho (más avanzadas primero)",
+			"percentDoneAsc": "% hecho (menos avanzadas primero)",
+			"createdDesc": "Creación (más recientes primero)",
+			"createdAsc": "Creación (más antiguas primero)",
+			"updatedDesc": "Actualización (más recientes primero)",
+			"updatedAsc": "Actualización (más antiguas primero)"
 		}
 	}
 }

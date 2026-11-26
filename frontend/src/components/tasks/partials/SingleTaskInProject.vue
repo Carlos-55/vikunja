@@ -36,29 +36,11 @@
 				class="tasktext"
 			>
 				<span>
-					<RouterLink
-						v-if="showProject && typeof project !== 'undefined'"
-						v-tooltip="$t('task.detail.belongsToProject', {project: project.title})"
-						:to="{ name: 'project.index', params: { projectId: task.project_id } }"
-						class="task-project mie-1"
-						:class="{'mie-2': task.hex_color !== ''}"
-						@click.stop
-					>
-						{{ project.title }}
-					</RouterLink>
-
 					<ColorBubble
 						v-if="task.hex_color !== ''"
 						:color="getHexColor(task.hex_color)"
 						class="mie-1"
 					/>
-	
-					<PriorityLabel
-						:priority="task.priority ?? 0"
-						:done="task.done"
-						class="pis-2 mie-1"
-					/>
-
 					<TaskGlanceTooltip :task="task">
 						<RouterLink
 							ref="taskLinkRef"
@@ -69,6 +51,16 @@
 						</RouterLink>
 					</TaskGlanceTooltip>
 				</span>
+
+				<RouterLink
+					v-if="showProject && typeof project !== 'undefined'"
+					v-tooltip="$t('task.detail.belongsToProject', {project: project.title})"
+					:to="{ name: 'project.index', params: { projectId: task.project_id } }"
+					class="task-project"
+					@click.stop
+				>
+					{{ project.title }}
+				</RouterLink>
 
 				<Labels
 					v-if="(task.labels?.length ?? 0) > 0"
@@ -83,41 +75,6 @@
 					class="mis-1"
 					:inline="true"
 				/>
-
-				<Popup
-					v-if="task.due_date && +new Date(task.due_date) > 0"
-					placement="bottom-start"
-					:anchor="dueDateTriggerEl"
-					sheet-on-mobile
-					:sheet-title="$t('task.deferDueDate.title')"
-				>
-					<template #trigger="{toggle, isOpen}">
-						<BaseButton
-							ref="dueDateTrigger"
-							v-tooltip="formatDateLong(task.due_date)"
-							class="dueDate"
-							@click.prevent.stop="toggle()"
-						>
-							<OverdueIndicator
-								v-if="isOverdue"
-								class="mie-1"
-							/>
-							<time
-								:datetime="formatISO(task.due_date)"
-								class="is-italic"
-								:aria-expanded="isOpen ? 'true' : 'false'"
-							>
-								{{ $t('task.detail.due', {at: dueDateFormatted}) }}
-							</time>
-						</BaseButton>
-					</template>
-					<template #content="{isOpen}">
-						<DeferTask
-							v-if="isOpen"
-							:model-value="task"
-						/>
-					</template>
-				</Popup>
 
 				<span>
 					<span
@@ -147,6 +104,53 @@
 				</span>
 
 				<ChecklistSummary :task="task" />
+			</div>
+
+			<div class="task-side">
+				<Popup
+					v-if="task.due_date && +new Date(task.due_date) > 0"
+					placement="bottom-start"
+					:anchor="dueDateTriggerEl"
+					sheet-on-mobile
+					:sheet-title="$t('task.deferDueDate.title')"
+				>
+					<template #trigger="{toggle, isOpen}">
+						<BaseButton
+							ref="dueDateTrigger"
+							v-tooltip="formatDateLong(task.due_date)"
+							class="dueDate"
+							@click.prevent.stop="toggle()"
+						>
+							<OverdueIndicator
+								v-if="isOverdue"
+								class="mie-1"
+							/>
+							<Icon
+								v-else
+								:icon="['far', 'calendar-alt']"
+								class="due-icon"
+							/>
+							<time
+								:datetime="formatISO(task.due_date)"
+								class="is-italic"
+								:aria-expanded="isOpen ? 'true' : 'false'"
+							>
+								{{ dueDateFormatted }}
+							</time>
+						</BaseButton>
+					</template>
+					<template #content="{isOpen}">
+						<DeferTask
+							v-if="isOpen"
+							:model-value="task"
+						/>
+					</template>
+				</Popup>
+				<PriorityLabel
+					:priority="task.priority ?? 0"
+					:done="task.done"
+					class="priority-chip"
+				/>
 			</div>
 
 			<ProgressBar
