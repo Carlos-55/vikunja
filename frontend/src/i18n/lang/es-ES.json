@@ -1074,6 +1074,7 @@
 		"title": "Acerca de"
 	},
 	"time": {
+		"justNow": "hace un momento",
 		"units": {
 			"seconds": "segundo|segundos",
 			"minutes": "minuto|minutos",

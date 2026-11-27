@@ -1071,6 +1071,9 @@ html body .kanban .bucket.new-bucket { flex: 0 0 220px !important; width: 220px 
 }
 /* the inner bucket list must not shrink; only the outer .kanban scrolls */
 html body .kanban > ul.kanban-bucket-container { flex: 0 0 auto !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; }
+/* the inner list takes the board's full height so each lane caps at it and scrolls inside (.tasks overflow-y:auto) */
+html body .kanban > ul.kanban-bucket-container { align-self: stretch !important; min-block-size: 0; }
+html body .kanban .bucket .bucket-header { flex-shrink: 0; }
 html body .kanban.kanban-bucket-container { padding-inline: 2px; scroll-snap-type: x proximity; }
 html body .kanban .bucket .bucket-header .options,
 html body .kanban .bucket .bucket-header .dropdown { align-self: center !important; margin: 0 !important; }
@@ -1263,3 +1266,14 @@ html body .no-auth-wrapper .label-with-link { display: flex; flex-wrap: wrap; ju
   html body .no-auth-wrapper { padding: 24px 16px 40px; background-size: 140px auto; }
   html body .no-auth-wrapper .noauth-container .content { padding: 28px 22px 24px !important; max-inline-size: none !important; }
 }
+
+/* comments: long unbroken words (paths, URLs, code) must wrap instead of widening the column past the screen */
+html body .comments-container,
+html body .comments-container .comments,
+html body .comments-container .media.comment,
+html body .comments-container .media-content { min-width: 0; max-width: 100%; }
+html body .comments-container .comments { width: 100%; }
+html body .comments-container .tiptap__editor,
+html body .comments-container .ProseMirror { overflow-wrap: anywhere; word-break: break-word; }
+html body .comments-container .ProseMirror pre { white-space: pre-wrap; }
+html body .comments-container .editor-toolbar { max-width: 100%; overflow-x: auto; }
